@@ -1,4 +1,4 @@
-export const PORTAL_VERSION = "2026.11.18.2";
+export const PORTAL_VERSION = "2026.11.30.1";
 
 function versionParts(raw: unknown) {
   return String(raw || "")

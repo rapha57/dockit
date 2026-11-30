@@ -12,8 +12,28 @@ export const OIDC_NEXT_KEY = "portal-oidc-next";
 export const loginGateCss =
   "html.portal-gate:not(.portal-auth) .portal-shell{display:none}html.portal-gate.portal-auth .portal-lock{display:none}";
 
+// JSON.stringify leaves "<" intact. Inside a script element that ends the tag.
+export function scriptLiteral(value: string) {
+  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (ch) => {
+    switch (ch) {
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "/":
+        return "\\u002f";
+      case "\u2028":
+        return "\\u2028";
+      default:
+        return "\\u2029";
+    }
+  });
+}
+
 export function loginGateScript() {
-  return `(function(){try{var t=sessionStorage.getItem(${JSON.stringify(TOKEN_KEY)});var s=sessionStorage.getItem(${JSON.stringify(SESSION_KEY)});var h=document.documentElement;h.classList.add("portal-gate");if(t||s)h.classList.add("portal-auth")}catch(e){document.documentElement.classList.add("portal-gate")}})();`;
+  const tokenKey = scriptLiteral(TOKEN_KEY);
+  const sessionKey = scriptLiteral(SESSION_KEY);
+  return `(function(){try{var t=sessionStorage.getItem(${tokenKey});var s=sessionStorage.getItem(${sessionKey});var h=document.documentElement;h.classList.add("portal-gate");if(t||s)h.classList.add("portal-auth")}catch(e){document.documentElement.classList.add("portal-gate")}})();`;
 }
 
 // portal-auth is added only by the boot script, for a session already stored in

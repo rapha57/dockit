@@ -5,6 +5,7 @@ import {
   TOKEN_KEY,
   loginGateCss,
   loginGateScript,
+  scriptLiteral,
   syncLoginGate,
 } from "@/lib/portal-client-session";
 
@@ -56,6 +57,16 @@ describe("login gate", () => {
       expect(css).toContain(rule);
       expect(loginGateCss).toContain(rule);
     }
+  });
+
+  it("escapes characters that would close the surrounding script tag", () => {
+    expect(scriptLiteral("</script>")).toBe('"\\u003c\\u002fscript\\u003e"');
+    expect(scriptLiteral("a/b")).toBe('"a\\u002fb"');
+    expect(scriptLiteral("line\u2028sep")).toBe('"line\\u2028sep"');
+    const script = loginGateScript();
+    expect(script).toContain(scriptLiteral(TOKEN_KEY));
+    expect(script).toContain(scriptLiteral(SESSION_KEY));
+    expect(script).not.toContain("<");
   });
 
   it("hides the catalog until a stored session says otherwise", () => {
